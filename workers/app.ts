@@ -13,6 +13,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Force HTTPS on the public hostname (workers.dev serves plain http too). Local dev stays on http.
+    if (url.protocol === "http:" && !/^(localhost|127\.0\.0\.1|0\.0\.0\.0)$|\.e2b\.app$/.test(url.hostname)) {
+      url.protocol = "https:";
+      return new Response(null, { status: 308, headers: { Location: url.toString() } });
+    }
+
     if (MUTATION.has(request.method)) {
       // CSRF: state-changing requests must come from our own pages.
       if (!isSameOriginMutation(request)) {

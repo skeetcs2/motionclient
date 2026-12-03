@@ -176,4 +176,33 @@ await test("maintenance expires stale pending orders", async () => {
   assert.ok(r.r.orders_expired >= 1);
 });
 
+await test("free trial: once per account, confirmed e-mail, new accounts only, 3 hours from DB clock", async () => {
+  const C = "00000000-0000-4000-8000-00000000000c", U = "00000000-0000-4000-8000-0000000000cc";
+  await run(`insert into auth.users (id, email, raw_user_meta_data) values ('${C}', 'c@x.test', '{"username":"carol"}');
+             insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at) values ('${U}', 'u@x.test', '{}', null);`);
+  // trial plan is hidden and cannot be ordered
+  assert.equal((await as(null, `select id from public.subscription_plans where slug='trial'`)).length, 0);
+  const TP = await plan("trial");
+  await rejects(C, `select public.create_order('${TP}', 'funpay')`, /plan_unavailable/);
+  await rejects(null, `select public.claim_trial()`, /permission denied/);
+  await rejects(U, `select public.claim_trial()`, /email_not_confirmed/);
+  await rejects(BANNED, `select public.claim_trial()`, /account_banned/);
+  assert.equal((await as(A, `select public.trial_status() s`))[0].s, "not_eligible");   // already had paid subscriptions
+  await rejects(A, `select public.claim_trial()`, /trial_not_eligible/);
+  assert.equal((await as(C, `select public.trial_status() s`))[0].s, "available");
+  await as(C, `select public.claim_trial()`);
+  const sub = await one(`select is_trial, extract(epoch from expires_at - starts_at)::int secs from public.subscriptions where user_id='${C}'`);
+  assert.equal(sub.is_trial, true);
+  assert.equal(sub.secs, 3 * 3600);
+  assert.equal((await one(`select private.has_active_subscription('${C}') ok`)).ok, true);
+  assert.equal((await as(C, `select public.trial_status() s`))[0].s, "used");
+  await rejects(C, `select public.claim_trial()`, /trial_already_used/);
+  // even after it expires / is revoked it cannot be claimed again
+  await run(`update public.subscriptions set status = 'expired' where user_id='${C}'`);
+  await rejects(C, `select public.claim_trial()`, /trial_already_used/);
+  // clients cannot forge trial rows
+  await rejects(C, `insert into public.subscriptions (user_id, product_id, plan_id, starts_at, expires_at, is_trial)
+                    select '${C}', product_id, id, now(), now() + interval '1 year', true from public.subscription_plans where slug='3d'`, /permission denied/);
+});
+
 console.log(`\n${passed} passed`);

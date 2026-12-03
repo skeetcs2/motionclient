@@ -66,18 +66,20 @@ export function Navbar() {
 
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[10px] focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg">
         {t("nav.skip")}
       </a>
-      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
+      <header
+        className={cn(
+          "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-300",
+          scrolled || open ? "border-[var(--line)] bg-[var(--surface-strong)] backdrop-blur-xl backdrop-saturate-150" : "border-transparent",
+        )}
+      >
         <m.div
-          initial={reduce ? false : { y: -16, opacity: 0 }}
+          initial={reduce ? false : { y: -10, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className={cn(
-            "glass glass-thin mx-auto flex h-14 max-w-6xl items-center gap-2 rounded-2xl pl-4 pr-2 transition-[--g-fill] duration-300",
-            scrolled && "[--g-fill:var(--glass-strong)]",
-          )}
+          className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6"
         >
           <Link to="/" className="mr-auto rounded-lg py-1 pr-1" aria-label="MotionClient — home">
             <Logo />
@@ -87,13 +89,13 @@ export function Navbar() {
             <ul className="flex items-center gap-0.5">
               {LINKS.map((l) => (
                 <li key={l.to}>
-                  <NavLink to={l.to} end={"end" in l} className="relative block rounded-full px-3.5 py-2 text-sm text-muted transition-colors hover:text-fg aria-[current=page]:text-fg" prefetch="intent">
+                  <NavLink to={l.to} end={"end" in l} className="relative block px-3 py-2 text-sm text-muted transition-colors hover:text-fg aria-[current=page]:text-fg" prefetch="intent">
                     {({ isActive }) => (
                       <>
                         {isActive && (
                           <m.span
                             layoutId="nav-active"
-                            className="absolute inset-0 -z-10 rounded-full bg-[var(--accent-soft)] ring-1 ring-inset ring-[var(--line)]"
+                            className="absolute inset-x-3 -bottom-[13px] h-px bg-fg"
                             transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 40 }}
                           />
                         )}
@@ -109,7 +111,7 @@ export function Navbar() {
           <div className="ml-auto flex items-center gap-0.5">
             <LangSwitch className="hidden sm:block" />
             <ThemeToggle className="hidden sm:grid" />
-            <Link to={account.to} className="hidden rounded-full px-3.5 py-2 text-sm text-muted transition-colors hover:text-fg sm:block">
+            <Link to={account.to} className="hidden px-3 py-2 text-sm text-muted transition-colors hover:text-fg sm:block">
               {account.label}
             </Link>
             <ButtonLink to="/pricing" size="sm" className="ml-1">
@@ -118,7 +120,7 @@ export function Navbar() {
             <button
               ref={menuButton}
               type="button"
-              className="ml-1 grid size-9 place-items-center rounded-full text-fg hover:bg-[var(--accent-soft)] lg:hidden"
+              className="ml-1 grid size-9 place-items-center rounded-[10px] text-fg hover:bg-[var(--accent-soft)] lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? t("nav.close") : t("nav.menu")}
@@ -143,7 +145,7 @@ export function Navbar() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="glass glass-strong mx-auto mt-2 max-w-6xl origin-top rounded-2xl p-3 lg:hidden"
+              className="mx-auto max-w-6xl origin-top border-t border-[var(--line)] px-3 pb-4 pt-2 lg:hidden"
             >
               <nav aria-label={t("nav.primary")}>
                 <ul className="grid">

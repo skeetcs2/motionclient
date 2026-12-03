@@ -5,6 +5,7 @@ import { getPlans } from "~/lib/catalog.server";
 import { PageHead } from "~/components/page-head";
 import { Container } from "~/components/section";
 import { PricingSelector, PricingUnavailable, planName } from "~/components/pricing";
+import { TrialStrip } from "~/components/sections";
 import { formatMoney, useLocale, useT } from "~/lib/i18n";
 
 export async function loader({ context }: Route.LoaderArgs) {
@@ -22,11 +23,12 @@ export default function Pricing({ loaderData }: Route.ComponentProps) {
       <PageHead kicker={t("pricing.kicker")} title={t("pricing.title")} lead={t("pricing.lead")} />
       <Container>
         {ready ? <PricingSelector plans={ready} /> : <PricingUnavailable state={plans.state === "ready" ? "unconfigured" : plans.state} />}
+        {ready && <TrialStrip className="mt-4" />}
 
         {ready && (
           <div className="mt-16">
             <h2 className="text-xl font-semibold">{t("pricing.all")}</h2>
-            <div className="mt-5 overflow-x-auto rounded-[20px] border hairline">
+            <div className="mt-5 overflow-x-auto rounded-xl border hairline">
               <table className="w-full min-w-[30rem] text-left text-sm">
                 <thead className="text-subtle">
                   <tr className="border-b hairline">

@@ -1,9 +1,10 @@
-import { Link, useSearchParams } from "react-router";
+import { Form, Link, data, redirect, useNavigation, useSearchParams } from "react-router";
 import type { Route } from "./+types/overview";
 import { requireViewer } from "~/lib/supabase.server";
-import { getOverview } from "~/lib/account.server";
+import { getOverview, rpcErrorKey } from "~/lib/account.server";
 import { Empty, Panel, Pill, SchemaNotice, TimeRing } from "~/components/dash";
-import { ButtonLink } from "~/components/button";
+import { Button, ButtonLink } from "~/components/button";
+import { GiftIcon, HoverGroup } from "~/components/icons";
 import { FormAlert } from "~/components/form";
 import { formatDate, formatMoney, useLocale, useT, type MessageKey } from "~/lib/i18n";
 
@@ -12,11 +13,27 @@ export async function loader({ context, request }: Route.LoaderArgs) {
   return getOverview(v.supabase, v.user.id);
 }
 
-export default function Overview({ loaderData }: Route.ComponentProps) {
+/** Claim the one-time free trial. Eligibility is enforced entirely by the claim_trial() RPC. */
+export async function action({ context, request }: Route.ActionArgs) {
+  const v = requireViewer(context, request);
+  const form = await request.formData();
+  if (form.get("intent") !== "claim-trial") return data({ formError: "err.generic" as const }, { status: 400 });
+  const { error } = await v.supabase.rpc("claim_trial");
+  if (error) return data({ formError: rpcErrorKey(error.message) }, { status: 400 });
+  return redirect("/dashboard?notice=trial");
+}
+
+export default function Overview({ loaderData, actionData }: Route.ComponentProps) {
   const t = useT();
   const locale = useLocale();
   const [params] = useSearchParams();
-  const { profile, access, orders, transactions, schemaMissing } = loaderData;
+  const nav = useNavigation();
+  const { profile, access, orders, transactions, schemaMissing, trial } = loaderData;
+  const leftLabel = access.lifetime
+    ? t("dash.sub.lifetime")
+    : access.minutesLeft !== null
+      ? t("dash.sub.hoursLeft", { h: Math.floor(access.minutesLeft / 60), m: access.minutesLeft % 60 })
+      : t("dash.sub.left", { n: access.daysLeft ?? 0 });
   const name = profile?.username ?? "—";
   const notice = params.get("notice");
 
@@ -24,10 +41,11 @@ export default function Overview({ loaderData }: Route.ComponentProps) {
     <div className="grid gap-5">
       {notice === "verified" && <FormAlert tone="success">{t("auth.verified")}</FormAlert>}
       {notice === "password-updated" && <FormAlert tone="success">{t("auth.passwordUpdated")}</FormAlert>}
+      {notice === "trial" && <FormAlert tone="success">{t("dash.trial.activated")}</FormAlert>}
       {schemaMissing && <SchemaNotice />}
 
       <header className="flex flex-wrap items-center gap-4">
-        <span className="grid size-14 place-items-center overflow-hidden rounded-2xl bg-[var(--accent-soft)] text-xl font-semibold text-accent" aria-hidden="true">
+        <span className="grid size-14 place-items-center overflow-hidden rounded-xl border bg-[var(--accent-soft)] text-xl font-semibold hairline" aria-hidden="true">
           {profile?.avatar_url ? <img src={profile.avatar_url} alt="" className="size-full object-cover" /> : name.slice(0, 1).toUpperCase()}
         </span>
         <div>
@@ -40,13 +58,16 @@ export default function Overview({ loaderData }: Route.ComponentProps) {
       </header>
 
       <div className="grid gap-5 md:grid-cols-[1.25fr_1fr]">
-        <section className="glass glass-lens rounded-[22px] p-5 sm:p-6">
+        <section className="ticks border bg-raised p-5 hairline sm:p-6">
           <div className="relative z-[2] flex items-center justify-between gap-6">
             <div>
-              <h2 className="text-sm font-medium text-muted">{t("dash.sub")}</h2>
+              <h2 className="kicker flex items-center gap-2">
+                {t("dash.sub")}
+                {access.active && access.trial && <span className="rounded-full border px-2 py-0.5 text-[0.62rem] text-fg hairline">{t("dash.sub.trialBadge")}</span>}
+              </h2>
               {access.active ? (
                 <>
-                  <p className="mt-2 text-2xl font-semibold tracking-tight">{access.lifetime ? t("dash.sub.lifetime") : t("dash.sub.left", { n: access.daysLeft ?? 0 })}</p>
+                  <p className="mt-2 text-2xl font-semibold tracking-tight">{leftLabel}</p>
                   {access.endsAt && <p className="mt-1 text-sm text-muted">{t("dash.sub.until", { date: formatDate(access.endsAt, locale, true) })}</p>}
                 </>
               ) : (
@@ -54,7 +75,7 @@ export default function Overview({ loaderData }: Route.ComponentProps) {
               )}
             </div>
             {access.active && access.fraction !== null && (
-              <TimeRing fraction={access.fraction} label={access.lifetime ? t("dash.sub.lifetime") : t("dash.sub.left", { n: access.daysLeft ?? 0 })} />
+              <TimeRing fraction={access.fraction} label={leftLabel} />
             )}
           </div>
           {!access.lifetime && (
@@ -70,6 +91,25 @@ export default function Overview({ loaderData }: Route.ComponentProps) {
           </ul>
         </Panel>
       </div>
+
+      {trial === "available" && !access.active && (
+        <HoverGroup className="ticks scroll-mt-28 border p-5 hairline sm:p-6">
+          <section id="trial" aria-labelledby="trial-title" className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-4">
+              <GiftIcon className="mt-0.5 size-6 shrink-0" />
+              <div>
+                <h2 id="trial-title" className="text-lg font-semibold tracking-[-0.02em]">{t("dash.trial.title")}</h2>
+                <p className="mt-1 max-w-xl text-sm text-muted">{t("dash.trial.lead")}</p>
+              </div>
+            </div>
+            <Form method="post" className="shrink-0">
+              <input type="hidden" name="intent" value="claim-trial" />
+              <Button type="submit" pending={nav.state === "submitting"} pendingLabel={t("auth.pending")}>{t("dash.trial.cta")}</Button>
+            </Form>
+          </section>
+          {actionData?.formError && <div className="mt-4"><FormAlert>{t(actionData.formError as MessageKey)}</FormAlert></div>}
+        </HoverGroup>
+      )}
 
       <Panel title={t("dash.orders")}>
         {orders.length === 0 ? <Empty>{t("dash.orders.empty")}</Empty> : (

@@ -7,21 +7,21 @@ type Variant = "primary" | "glass" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium select-none " +
+  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] font-medium tracking-[-0.01em] select-none " +
   "transition-[background-color,color,box-shadow,transform,opacity] duration-200 ease-out-soft " +
   "active:scale-[0.97] disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-accent text-accent-fg hover:bg-accent-hover shadow-[inset_0_1px_0_oklch(1_0_0/0.25),0_8px_24px_-10px_var(--accent)]",
-  glass: "glass glass-thin text-fg hover:[--g-fill:var(--glass-strong)]",
+    "bg-accent text-accent-fg hover:bg-accent-hover",
+  glass: "text-fg bg-[var(--surface)] shadow-[inset_0_0_0_1px_var(--line-strong)] hover:shadow-[inset_0_0_0_1px_var(--fg-subtle)] backdrop-blur-md",
   ghost: "text-muted hover:text-fg hover:bg-[var(--accent-soft)]",
   danger: "bg-bad/90 text-white hover:bg-bad",
 };
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-4 text-sm",
+  sm: "h-9 px-3.5 text-sm",
   md: "h-11 px-5 text-[0.95rem]",
-  lg: "h-13 px-7 text-base",
+  lg: "h-12 px-6 text-[0.95rem]",
 };
 
 export const buttonClass = (variant: Variant = "primary", size: Size = "md", className?: string) =>

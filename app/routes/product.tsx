@@ -3,8 +3,6 @@ import { getSupabase } from "~/lib/supabase.server";
 import { getLatestRelease } from "~/lib/catalog.server";
 import { Features, Showcase } from "~/components/sections";
 import { PageHead } from "~/components/page-head";
-import { ClientMockup } from "~/components/client-mockup";
-import { Container } from "~/components/section";
 import { ButtonLink } from "~/components/button";
 import { useT } from "~/lib/i18n";
 
@@ -22,12 +20,8 @@ export default function Product({ loaderData }: Route.ComponentProps) {
           <ButtonLink to="/pricing" size="lg">{t("hero.buy")}</ButtonLink>
         </div>
       </PageHead>
-      <Container className="relative isolate">
-        <div className="light-field !inset-x-0 !top-0 !h-full" aria-hidden="true"><span /><span /></div>
-        <ClientMockup caption={t("hero.mockup")} className="mx-auto max-w-4xl" />
-      </Container>
-      <Features />
-      <Showcase release={loaderData.release} />
+      <Features index="01" />
+      <Showcase release={loaderData.release} index="02" />
     </>
   );
 }

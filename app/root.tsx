@@ -59,7 +59,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body className="min-h-dvh bg-bg text-fg">
         {children}
-        <div className="grain" aria-hidden="true" />
         <ScrollRestoration nonce={nonce} />
         <Scripts nonce={nonce} />
       </body>

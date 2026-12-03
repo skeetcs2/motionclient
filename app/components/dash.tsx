@@ -4,10 +4,10 @@ import { useT } from "~/lib/i18n";
 
 export function Panel({ title, action, children, className }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("rounded-[22px] border hairline p-5 sm:p-6", className)}>
+    <section className={cn("rounded-lg border bg-raised hairline p-5 sm:p-6", className)}>
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-4">
-          {title && <h2 className="text-sm font-medium text-muted">{title}</h2>}
+          {title && <h2 className="kicker">{title}</h2>}
           {action}
         </div>
       )}
@@ -52,5 +52,5 @@ export function TimeRing({ fraction, label }: { fraction: number; label: string 
 
 export function SchemaNotice() {
   const t = useT();
-  return <p className="rounded-xl border border-warn/30 bg-warn/10 px-4 py-3 text-sm text-warn">{t("dash.schemaMissing")}</p>;
+  return <p className="rounded-lg border px-4 py-3 text-sm text-muted hairline">{t("dash.schemaMissing")}</p>;
 }

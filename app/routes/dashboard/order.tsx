@@ -69,7 +69,7 @@ export default function OrderPage({ loaderData, actionData }: Route.ComponentPro
       {params.get("notice") === "cancelled" && <FormAlert tone="info">{t("order.cancelled")}</FormAlert>}
       {actionData?.formError && <FormAlert>{t(actionData.formError)}</FormAlert>}
 
-      <dl className="etched grid grid-cols-2 gap-px overflow-hidden rounded-[22px] sm:grid-cols-4">
+      <dl className="etched grid grid-cols-2 gap-px overflow-hidden rounded-xl sm:grid-cols-4">
         {[
           [t("checkout.plan"), planLabel],
           [t("order.amount"), formatMoney(order.amount_minor, order.currency, locale)],
@@ -123,7 +123,7 @@ export default function OrderPage({ loaderData, actionData }: Route.ComponentPro
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <li className="flex gap-4 rounded-[22px] border hairline p-5 sm:p-6">
+    <li className="flex gap-4 rounded-xl border hairline p-5 sm:p-6">
       <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-sm font-semibold text-accent tabular">{n}</span>
       <div className="min-w-0 flex-1"><h2 className="font-medium">{title}</h2>{children}</div>
     </li>

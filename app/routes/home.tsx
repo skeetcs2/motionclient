@@ -9,7 +9,8 @@ import { resolveLocale } from "~/lib/prefs";
 export async function loader({ context, request }: Route.LoaderArgs) {
   const { supabase } = getSupabase(context);
   const [plans, release, status] = await Promise.all([getPlans(supabase), getLatestRelease(supabase), getStatus()]);
-  return { plans, release, status: status.overall, description: translate(resolveLocale(request), "hero.lead") };
+  const fromPrice = plans.state === "ready" && plans.data.length ? Math.min(...plans.data.map((p) => p.price_minor)) : null;
+  return { plans, release, fromPrice, status: status.overall, description: translate(resolveLocale(request), "hero.lead") };
 }
 
 export const meta = ({ loaderData }: Route.MetaArgs) => [
@@ -20,7 +21,7 @@ export const meta = ({ loaderData }: Route.MetaArgs) => [
 export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <>
-      <Hero status={loaderData.status} />
+      <Hero status={loaderData.status} fromPrice={loaderData.fromPrice} />
       <Features />
       <Showcase release={loaderData.release} />
       <PricingSection plans={loaderData.plans} compact />

@@ -19,7 +19,7 @@ export default function Status({ loaderData }: Route.ComponentProps) {
     <>
       <PageHead kicker={t("nav.status")} title={t("status.title")} lead={t("status.lead")} />
       <Container className="grid gap-10">
-        <div className="glass glass-lens flex flex-wrap items-center justify-between gap-4 rounded-[24px] p-6 sm:p-8">
+        <div className="glass glass-lens flex flex-wrap items-center justify-between gap-4 rounded-xl p-6 sm:p-8">
           <div className="relative z-[2]">
             <p className="text-sm text-subtle">{t("status.overall")}</p>
             <p className="mt-2 flex items-center gap-3 text-2xl font-semibold tracking-tight">
@@ -32,7 +32,7 @@ export default function Status({ loaderData }: Route.ComponentProps) {
           </p>
         </div>
 
-        <ul className="divide-y divide-[var(--line)] rounded-[24px] border hairline">
+        <ul className="divide-y divide-[var(--line)] rounded-xl border hairline">
           {report.components.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-4 sm:px-7">
               <div>

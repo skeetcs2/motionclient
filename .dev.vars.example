@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local development. NEVER commit .dev.vars.
+# Secret key (sb_secret_...) — server-only; used by the cron job (run_maintenance).
+SUPABASE_SECRET_KEY=
+# Allow the local preview to be embedded in an iframe (dev only)
+FRAME_ANCESTORS=*

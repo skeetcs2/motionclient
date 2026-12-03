@@ -19,3 +19,11 @@ cross join (values
 ) as v(slug, name_ru, name_en, days, price, sort, featured)
 where p.slug = 'motionclient'
 on conflict (product_id, slug) do nothing;
+
+-- Hidden technical plan for the free 3-hour trial (is_active = false: not listed, not orderable).
+insert into public.subscription_plans
+  (product_id, slug, name_ru, name_en, description_ru, description_en, duration_days, price_minor, currency, sort_order, is_active)
+select p.id, 'trial', 'Пробный период', 'Free trial', '3 часа бесплатно', '3 hours free', 1, 0, 'RUB', 0, false
+from public.products p
+where p.slug = 'motionclient'
+on conflict (product_id, slug) do nothing;

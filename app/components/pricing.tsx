@@ -33,9 +33,9 @@ export function PricingSelector({ plans, className }: { plans: Plan[]; className
   const desc = locale === "ru" ? plan.description_ru : plan.description_en;
 
   return (
-    <div className={cn("glass glass-lens rounded-[28px] p-2 sm:p-2.5", className)}>
+    <div className={cn("ticks border bg-raised p-2 hairline sm:p-2.5", className)}>
       <div className="relative z-[2] grid gap-2 lg:grid-cols-[1.1fr_1fr]">
-        <fieldset className="etched flex rounded-[22px] p-2">
+        <fieldset className="etched flex rounded-lg p-1.5">
           <legend className="sr-only">{t("pricing.duration")}</legend>
           <div className="grid flex-1 grid-cols-3 grid-rows-2 gap-1.5">
             {plans.map((p) => {
@@ -44,15 +44,15 @@ export function PricingSelector({ plans, className }: { plans: Plan[]; className
                 <label
                   key={p.id}
                   className={cn(
-                    "relative flex cursor-pointer flex-col justify-between rounded-2xl px-4 py-3.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--ring)] has-[:focus-visible]:outline-offset-2",
-                    checked ? "text-fg" : "text-muted hover:bg-[var(--accent-soft)] hover:text-fg",
+                    "relative flex cursor-pointer flex-col justify-between rounded-md px-4 py-3.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--ring)] has-[:focus-visible]:outline-offset-2",
+                    checked ? "text-accent-fg" : "text-muted hover:bg-[var(--accent-soft)] hover:text-fg",
                   )}
                 >
                   <input type="radio" name={group} value={p.slug} checked={checked} onChange={() => setSlug(p.slug)} className="sr-only" />
                   {checked && (
                     <m.span
                       layoutId={`${group}-pick`}
-                      className="glass glass-strong absolute inset-0 -z-0 rounded-2xl"
+                      className="absolute inset-0 -z-0 rounded-md bg-accent"
                       transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 42 }}
                       aria-hidden="true"
                     />
@@ -61,16 +61,16 @@ export function PricingSelector({ plans, className }: { plans: Plan[]; className
                     <span className="text-[1.35rem] font-semibold tracking-tight tabular sm:text-2xl">{p.duration_days ?? "∞"}</span>
                     <span className="text-xs">{p.duration_days ? dayUnit(p.duration_days, locale) : t("pricing.lifetime")}</span>
                   </span>
-                  <span className="relative z-[2] mt-3 text-xs tabular text-subtle">{formatMoney(p.price_minor, p.currency, locale)}</span>
+                  <span className={cn("relative z-[2] mt-3 font-mono text-[0.7rem] tabular", checked ? "opacity-70" : "text-subtle")}>{formatMoney(p.price_minor, p.currency, locale)}</span>
                 </label>
               );
             })}
           </div>
         </fieldset>
 
-        <div className="flex flex-col justify-between gap-6 rounded-[22px] p-5 sm:p-7" aria-live="polite">
+        <div className="flex flex-col justify-between gap-6 p-5 sm:p-7" aria-live="polite">
           <div>
-            <p className="text-sm text-muted">{planName(plan, locale)}</p>
+            <p className="kicker">{planName(plan, locale)}</p>
             <div className="relative mt-2 h-[3.4rem] overflow-hidden sm:h-[4rem]">
               <AnimatePresence mode="popLayout" initial={false}>
                 <m.p
@@ -79,7 +79,7 @@ export function PricingSelector({ plans, className }: { plans: Plan[]; className
                   animate={{ y: 0, opacity: 1 }}
                   exit={reduce ? { opacity: 0 } : { y: -24, opacity: 0 }}
                   transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  className="text-[2.75rem] font-semibold leading-none tracking-[-0.04em] tabular sm:text-[3.3rem]"
+                  className="text-[2.9rem] font-semibold leading-none tracking-[-0.05em] tabular sm:text-[3.5rem]"
                 >
                   {formatMoney(plan.price_minor, plan.currency, locale)}
                 </m.p>
@@ -115,7 +115,7 @@ export function PricingSelector({ plans, className }: { plans: Plan[]; className
 export function PricingUnavailable({ state }: { state: Loadable<Plan[]>["state"] }) {
   const t = useT();
   return (
-    <div className="etched rounded-[24px] border-dashed p-8 text-center sm:p-12">
+    <div className="etched p-8 text-center sm:p-12">
       <p className="text-lg font-medium">{t("pricing.unavailable")}</p>
       {state === "unconfigured" && <p className="mt-2 text-sm text-muted">{t("pricing.unavailableHint")}</p>}
       {state === "error" && <p className="mt-2 text-sm text-muted">{t("err.generic")}</p>}
