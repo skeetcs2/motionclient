@@ -15,7 +15,7 @@
 		// Publishable key: safe for public use, all access is enforced by RLS.
 		"SUPABASE_PUBLISHABLE_KEY": "sb_publishable_hJER9daxVve_WqanBbq5Jg_5erwnJuC",
 		// Public site origin used in auth emails, e.g. "https://motionclient.example". Empty = derive from request.
-		"SITE_URL": "",
+		"SITE_URL": "https://motionclient.devblogs.workers.dev/",
 		// Comma-separated origins allowed to frame the site (empty = nobody).
 		"FRAME_ANCESTORS": ""
 	},
