@@ -205,4 +205,23 @@ await test("free trial: once per account, confirmed e-mail, new accounts only, 3
                     select '${C}', product_id, id, now(), now() + interval '1 year', true from public.subscription_plans where slug='3d'`, /permission denied/);
 });
 
+await test("admin panel: stats/users are staff-only, manual grant is admin-only, audited, extends access", async () => {
+  await rejects(A, `select public.admin_stats()`, /forbidden/);
+  await rejects(A, `select * from public.admin_list_users()`, /forbidden/);
+  await rejects(null, `select public.admin_stats()`, /permission denied/);
+  const st = (await as(ADMIN, `select public.admin_stats() s`))[0].s;
+  assert.ok(st.users >= 4 && "awaiting_orders" in st && "revenue_30d" in st);
+  const found = await as(ADMIN, `select id, email from public.admin_list_users('b@x')`);
+  assert.deepEqual(found.map((r) => r.email), ["b@x.test"]);
+  await rejects(A, `select public.admin_grant_subscription('${A}', '${P7}', 5, 'gift')`, /forbidden/);
+  await rejects(ADMIN, `select public.admin_grant_subscription('${B}', '${P7}', 5, '')`, /reason_required/);
+  await rejects(ADMIN, `select public.admin_grant_subscription('${B}', '${P7}', 0, 'bad days')`, /invalid_days/);
+  const before = (await one(`select coalesce(max(expires_at), now()) t from public.subscriptions where user_id='${B}' and status='active'`)).t;
+  await as(ADMIN, `select public.admin_grant_subscription('${B}', '${P7}', 5, 'compensation')`);
+  const g = await one(`select starts_at, expires_at, extract(epoch from expires_at - starts_at)::int secs from public.subscriptions where user_id='${B}' order by created_at desc limit 1`);
+  assert.equal(g.secs, 5 * 86400);
+  assert.ok(new Date(g.starts_at) >= new Date(before) - 1000);
+  assert.equal((await as(ADMIN, `select id from public.admin_audit_logs where action = 'subscription.grant'`)).length, 1);
+});
+
 console.log(`\n${passed} passed`);

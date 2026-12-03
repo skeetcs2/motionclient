@@ -2,14 +2,16 @@ import { Outlet, useLocation } from "react-router";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { Navbar } from "~/components/navbar";
 import { Footer } from "~/components/footer";
+import { Particles } from "~/components/particles";
 
 export default function SiteLayout() {
   const { pathname } = useLocation();
   const reduce = useReducedMotion();
   // Animate only top-level page changes, not dashboard sub-navigation.
-  const key = pathname.startsWith("/dashboard") ? "/dashboard" : pathname;
+  const key = pathname.startsWith("/dashboard") ? "/dashboard" : pathname.startsWith("/admin") ? "/admin" : pathname;
   return (
     <>
+      <Particles />
       <Navbar />
       <AnimatePresence mode="wait" initial={false}>
         <m.main

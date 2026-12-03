@@ -60,6 +60,7 @@ export function Navbar() {
     };
   }, [open]);
 
+  const isStaff = viewer?.role === "admin" || viewer?.role === "support";
   const account = viewer
     ? { to: "/dashboard", label: t("nav.dashboard") }
     : { to: `/login?next=${encodeURIComponent(location.pathname)}`, label: t("nav.login") };
@@ -111,6 +112,9 @@ export function Navbar() {
           <div className="ml-auto flex items-center gap-0.5">
             <LangSwitch className="hidden sm:block" />
             <ThemeToggle className="hidden sm:grid" />
+            {isStaff && (
+              <Link to="/admin" className="hidden px-3 py-2 text-sm text-muted transition-colors hover:text-fg md:block">{t("nav.admin")}</Link>
+            )}
             <Link to={account.to} className="hidden px-3 py-2 text-sm text-muted transition-colors hover:text-fg sm:block">
               {account.label}
             </Link>
@@ -165,6 +169,11 @@ export function Navbar() {
                       </NavLink>
                     </li>
                   ))}
+                  {isStaff && (
+                    <li>
+                      <Link to="/admin" className="flex rounded-xl px-4 py-3.5 text-lg text-muted hover:bg-[var(--accent-soft)] hover:text-fg">{t("nav.admin")}</Link>
+                    </li>
+                  )}
                   <li>
                     <Link to={account.to} className="flex rounded-xl px-4 py-3.5 text-lg text-muted hover:bg-[var(--accent-soft)] hover:text-fg">
                       {account.label}

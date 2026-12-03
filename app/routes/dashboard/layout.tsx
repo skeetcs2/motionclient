@@ -7,7 +7,7 @@ import { cn } from "~/lib/cn";
 
 export function loader({ context, request }: Route.LoaderArgs) {
   const v = requireViewer(context, request);
-  return { username: v.profile?.username ?? v.user.email, email: v.user.email };
+  return { username: v.profile?.username ?? v.user.email, email: v.user.email, staff: v.profile?.role === "admin" || v.profile?.role === "support" };
 }
 export const meta = () => [{ title: "Dashboard · MotionClient" }, { name: "robots", content: "noindex" }];
 
@@ -17,6 +17,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
   const items = [
     { to: "/dashboard", label: t("dash.overview"), end: true },
     { to: "/dashboard/support", label: t("support.title") },
+    ...(loaderData.staff ? [{ to: "/admin", label: t("nav.admin") }] : []),
   ];
   return (
     <Container className="pt-28 sm:pt-32">
@@ -32,7 +33,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
                     to={i.to}
                     end={i.end}
                     className={({ isActive }) =>
-                      cn("block whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm transition-colors", isActive ? "glass glass-thin text-fg" : "text-muted hover:bg-[var(--accent-soft)] hover:text-fg")
+                      cn("block whitespace-nowrap rounded-md px-3 py-2 text-sm transition-colors", isActive ? "bg-accent text-accent-fg" : "text-muted hover:bg-[var(--accent-soft)] hover:text-fg")
                     }
                   >
                     <span className="relative z-[2]">{i.label}</span>

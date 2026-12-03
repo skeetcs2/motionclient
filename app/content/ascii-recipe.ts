@@ -1,5 +1,7 @@
 /**
- * Hero background recipe ("creation of adam", 21st.dev community ASCII recipe), kept verbatim.
+ * Hero background recipe ("creation of adam", 21st.dev community ASCII recipe).
+ * Owner-requested changes vs. the original: finer grid (cellSize 9 → 4), softer blur layer and contrast
+ * so the painting stays recognisable.
  * Rendered by app/components/ascii-art.tsx. Source image: Michelangelo, "The Creation of Adam"
  * (public domain, Wikimedia Commons), cropped to the hands — /public/art/creation-of-adam.jpg.
  */
@@ -7,15 +9,15 @@ export const ASCII_RECIPE = {
   renderMode: "dither",
   bgMode: "blur",
   bgBlur: 60,
-  bgOpacity: 100,
-  cellSize: 9,
+  bgOpacity: 30,
+  cellSize: 4,
   coverage: 100,
   invert: false,
   styleBlend: "source-over",
   charSet: "standard",
   customChars: "",
   brightness: 0,
-  contrast: 158,
+  contrast: 125,
   edgeEmphasis: 0,
   density: 20,
   toneCurve: [{ x: 0, y: 0 }, { x: 1, y: 1 }],

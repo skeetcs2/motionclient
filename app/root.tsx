@@ -57,7 +57,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
       </head>
-      <body className="min-h-dvh bg-bg text-fg">
+      <body className="min-h-dvh text-fg">
         {children}
         <ScrollRestoration nonce={nonce} />
         <Scripts nonce={nonce} />
